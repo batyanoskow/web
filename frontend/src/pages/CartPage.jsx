@@ -37,7 +37,7 @@ export default function CartPage() {
                         </div>
                         <div className="cart-summary">
                             <p className="catalog__total">Cart total<strong>{formatPrice(total)}</strong></p>
-                            <Link className="btn btn--primary catalog__submit" to="/catalog">Continue shopping</Link>
+                            <Link className="btn btn--primary catalog__submit" to="/checkout">Continue to checkout</Link>
                         </div>
                     </>
                 )}

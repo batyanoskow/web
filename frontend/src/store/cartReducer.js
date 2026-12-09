@@ -1,4 +1,4 @@
-import { ADD_TO_CART, REMOVE_FROM_CART, SET_CART_QUANTITY } from './cartActions.js';
+import { ADD_TO_CART, CLEAR_CART, REMOVE_FROM_CART, SET_CART_QUANTITY } from './cartActions.js';
 
 const initialState = { items: [] };
 
@@ -19,6 +19,8 @@ export default function cartReducer(state = initialState, action) {
             return { items: state.items.map((item) => item.id === action.payload.id
                 ? { ...item, quantity: Math.max(1, action.payload.quantity) }
                 : item) };
+        case CLEAR_CART:
+            return initialState;
         default:
             return state;
     }

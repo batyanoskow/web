@@ -28,7 +28,7 @@ app.use('/api/items', itemRoutes);
 
 app.use(express.static(buildDirectory));
 
-app.get(['/index.html', '/admin', '/catalog', '/cart', '/items/:id', '/admin.html'], (request, response) => {
+app.get(['/index.html', '/admin', '/catalog', '/cart', '/checkout', '/success', '/items/:id', '/admin.html'], (request, response) => {
     const aliases = { '/index.html': '/', '/admin.html': '/admin' };
     const route = aliases[request.path] || (request.params.id ? `/items/${encodeURIComponent(request.params.id)}` : request.path);
     response.redirect(`/#${route}`);

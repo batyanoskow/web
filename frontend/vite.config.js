@@ -11,6 +11,8 @@ function rewriteToReactEntry(request, response, next) {
         '/admin': '/admin',
         '/catalog': '/catalog',
         '/cart': '/cart',
+        '/checkout': '/checkout',
+        '/success': '/success',
         '/admin.html': '/admin'
     };
     const itemRoute = path.match(/^\/items\/([^/]+)$/);
