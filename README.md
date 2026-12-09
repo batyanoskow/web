@@ -72,3 +72,10 @@ npm run dev
 ```
 
 Відкрити `http://localhost:5500`.
+
+## Лабораторна робота 7 — React.js: сторінка Catalog
+
+- Маршрутизація через `react-router-dom` (`HashRouter`, `Routes`, `Link`, `NavLink`) у `src/main.jsx` і `src/App.jsx`: головна `/#/` і каталог `/#/catalog`.
+- Сторінка `src/pages/CatalogPage.jsx`: список будиночків рендериться через `array.map()`.
+- Елементи інтерфейсу винесено в компоненти: `Button.jsx` (кнопки) і `SelectField.jsx` (випадний список сортування).
+- Панель пошуку й фільтрів уже є на сторінці; вона запрацює в лабораторній 8.

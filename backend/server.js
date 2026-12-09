@@ -28,7 +28,7 @@ app.use('/api/items', itemRoutes);
 
 app.use(express.static(buildDirectory));
 
-app.get(['/index.html'], (request, response) => {
+app.get(['/index.html', '/catalog'], (request, response) => {
     const aliases = { '/index.html': '/' };
     const route = aliases[request.path] || request.path;
     response.redirect(`/#${route}`);

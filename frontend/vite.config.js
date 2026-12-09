@@ -7,7 +7,16 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 function rewriteToReactEntry(request, response, next) {
     const requestUrl = new URL(request.url, 'http://localhost');
     const path = requestUrl.pathname;
+    const routeAliases = {
+        '/catalog': '/catalog'
+    };
+    const reactRoute = routeAliases[path];
 
+    if (reactRoute) {
+        response.writeHead(302, { Location: `/#${reactRoute}` });
+        response.end();
+        return;
+    }
     if (path === '/' || path === '/index.html') request.url = `/react.html${requestUrl.search}`;
     next();
 }

@@ -12,6 +12,10 @@
         box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
     }
 
+    &--solid {
+        background-color: $color-dark-green;
+    }
+
     &__inner {
         @extend %inner-wrap;
         position: relative;

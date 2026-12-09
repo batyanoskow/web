@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import logo from '../img/Logo.png';
 
 export default function SiteHeader() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 24);
+    const location = useLocation();
+    const isHomePage = location.pathname === '/';
 
     useEffect(() => {
         function updateScrollState() {
@@ -19,14 +22,14 @@ export default function SiteHeader() {
     }
 
     return (
-        <header className={`header${isScrolled ? ' header--scrolled' : ''}`}>
+        <header className={`header${!isHomePage ? ' header--solid' : ''}${isScrolled ? ' header--scrolled' : ''}`}>
             <div className="header__inner">
-                <a className="header__logo" href="#" aria-label="EcoCabins home" onClick={closeMenu}>
+                <Link className="header__logo" to="/" aria-label="EcoCabins home" onClick={closeMenu}>
                     <img src={logo} alt="EcoCabins" className="header__logo-img" />
-                </a>
+                </Link>
                 <nav className={`header__nav${menuOpen ? ' header__nav--open' : ''}`} aria-label="Main navigation">
                     <div className="header__center-links">
-                        <a className="header__nav-link" href="#catalog" onClick={closeMenu}>Models</a>
+                        <NavLink className="header__nav-link" to="/catalog" onClick={closeMenu}>Models</NavLink>
                     </div>
                 </nav>
                 <button

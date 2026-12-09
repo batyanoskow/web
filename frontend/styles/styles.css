@@ -79,6 +79,9 @@ body {
   background-color: #747b78;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
 }
+.header--solid {
+  background-color: #232c2a;
+}
 .header__inner {
   position: relative;
   display: flex;
