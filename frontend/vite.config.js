@@ -10,7 +10,8 @@ function rewriteToReactEntry(request, response, next) {
     const routeAliases = {
         '/catalog': '/catalog'
     };
-    const reactRoute = routeAliases[path];
+    const itemRoute = path.match(/^\/items\/([^/]+)$/);
+    const reactRoute = routeAliases[path] || (itemRoute ? `/items/${encodeURIComponent(decodeURIComponent(itemRoute[1]))}` : null);
 
     if (reactRoute) {
         response.writeHead(302, { Location: `/#${reactRoute}` });

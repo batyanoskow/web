@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import items from '../data/items.js';
+import { useItems } from '../context/ItemsContext.jsx';
 import Button from './Button.jsx';
 import ItemCard from './ItemCard.jsx';
 
 export default function FeaturedItems() {
+    const items = useItems();
+    const [visibleCount, setVisibleCount] = useState(1);
+
     return (
         <section className="catalog home-catalog" id="catalog">
             <div className="catalog__inner">
@@ -15,10 +19,10 @@ export default function FeaturedItems() {
                     <Link className="catalog__action" to="/catalog">View full collection</Link>
                 </div>
                 <div className="featured-list">
-                    {items.slice(0, 1).map((item) => <ItemCard item={item} key={item.id} />)}
+                    {items.slice(0, visibleCount).map((item) => <ItemCard item={item} key={item.id} />)}
                 </div>
-                {items.length > 1 && (
-                    <Button className="btn--outline view-more">
+                {items.length > visibleCount && (
+                    <Button className="btn--outline view-more" onClick={() => setVisibleCount((count) => count + 2)}>
                         View more cabins
                     </Button>
                 )}
