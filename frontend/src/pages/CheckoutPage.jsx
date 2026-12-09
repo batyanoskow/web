@@ -2,6 +2,7 @@ import { Form, Formik } from 'formik';
 import { useNavigate } from 'react-router-dom';
 import * as Yup from 'yup';
 import FormError from '../components/FormError.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const checkoutSchema = Yup.object({
     firstName: Yup.string().trim().min(2, 'Use at least 2 characters.').required('First name is required.'),
@@ -25,6 +26,7 @@ const fields = [
 
 export default function CheckoutPage() {
     const navigate = useNavigate();
+    const { email } = useAuth();
 
     return (
         <section className="catalog checkout-page">
@@ -34,7 +36,7 @@ export default function CheckoutPage() {
                     <h1 className="section__title">Checkout</h1>
                     <p className="checkout-intro">Add your contact and delivery details to complete your order.</p>
                     <Formik
-                        initialValues={{ firstName: '', lastName: '', email: '', phone: '', address: '', city: '', postalCode: '' }}
+                        initialValues={{ firstName: '', lastName: '', email, phone: '', address: '', city: '', postalCode: '' }}
                         validationSchema={checkoutSchema}
                         onSubmit={(values) => navigate('/success', { replace: true, state: { customer: values } })}
                     >

@@ -4,6 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('node:path');
 const fs = require('node:fs');
+const authController = require('./controllers/authController');
 const itemRoutes = require('./routes/itemRoutes');
 const authRoutes = require('./routes/authRoutes');
 const app = express();
@@ -28,8 +29,8 @@ app.use('/api/items', itemRoutes);
 
 app.use(express.static(buildDirectory));
 
-app.get(['/index.html', '/admin', '/catalog', '/cart', '/checkout', '/success', '/items/:id', '/admin.html'], (request, response) => {
-    const aliases = { '/index.html': '/', '/admin.html': '/admin' };
+app.get(['/index.html', '/login', '/register', '/admin', '/catalog', '/cart', '/checkout', '/success', '/items/:id', '/login.html', '/admin.html'], (request, response) => {
+    const aliases = { '/index.html': '/', '/login.html': '/login', '/admin.html': '/admin' };
     const route = aliases[request.path] || (request.params.id ? `/items/${encodeURIComponent(request.params.id)}` : request.path);
     response.redirect(`/#${route}`);
 });
@@ -43,6 +44,13 @@ app.get('/', (request, response) => {
     response.sendFile(reactEntry);
 });
 
-app.listen(port, () => {
-    console.log(`EcoCabins is available at http://localhost:${port}`);
-});
+authController.initializeAdmin()
+    .then(() => {
+        app.listen(port, () => {
+            console.log(`EcoCabins is available at http://localhost:${port}`);
+        });
+    })
+    .catch((error) => {
+        console.error('Could not initialize authentication:', error);
+        process.exitCode = 1;
+    });

@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import logo from '../img/Logo.png';
+import { useAuth } from '../context/AuthContext.jsx';
 
 export default function SiteHeader() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 24);
     const cart = useSelector((state) => state.items);
+    const { email, isAdmin, logout } = useAuth();
+    const navigate = useNavigate();
     const location = useLocation();
     const isHomePage = location.pathname === '/';
     const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
@@ -19,6 +22,16 @@ export default function SiteHeader() {
         window.addEventListener('scroll', updateScrollState, { passive: true });
         return () => window.removeEventListener('scroll', updateScrollState);
     }, []);
+
+    async function handleLogout() {
+        try {
+            await logout();
+        } catch {
+            return;
+        } finally {
+            navigate('/login', { replace: true });
+        }
+    }
 
     function closeMenu() {
         setMenuOpen(false);
@@ -48,7 +61,9 @@ export default function SiteHeader() {
                         </NavLink>
                     </div>
                     <div className="header__actions">
-                        <NavLink className="header__nav-link" to="/admin" onClick={closeMenu}>Admin</NavLink>
+                        {isAdmin && <NavLink className="header__nav-link" to="/admin" onClick={closeMenu}>Admin</NavLink>}
+                        <span className="header__account" title={email}>{email}</span>
+                        <button className="btn btn--primary header__logout" type="button" onClick={handleLogout}>Log out</button>
                     </div>
                 </nav>
                 <button

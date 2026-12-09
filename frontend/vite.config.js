@@ -8,11 +8,14 @@ function rewriteToReactEntry(request, response, next) {
     const requestUrl = new URL(request.url, 'http://localhost');
     const path = requestUrl.pathname;
     const routeAliases = {
+        '/login': '/login',
+        '/register': '/register',
         '/admin': '/admin',
         '/catalog': '/catalog',
         '/cart': '/cart',
         '/checkout': '/checkout',
         '/success': '/success',
+        '/login.html': '/login',
         '/admin.html': '/admin'
     };
     const itemRoute = path.match(/^\/items\/([^/]+)$/);

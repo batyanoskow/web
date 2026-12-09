@@ -1,14 +1,15 @@
 const express = require('express');
+const { requireAdmin } = require('../controllers/authController');
 const itemController = require('../controllers/itemController');
 
 const router = express.Router();
 
 router.route('/')
     .get(itemController.getItems)
-    .post(itemController.createItem);
+    .post(requireAdmin, itemController.createItem);
 
 router.route('/:id')
-    .put(itemController.updateItem)
-    .delete(itemController.deleteItem);
+    .put(requireAdmin, itemController.updateItem)
+    .delete(requireAdmin, itemController.deleteItem);
 
 module.exports = router;

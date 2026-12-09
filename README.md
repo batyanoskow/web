@@ -123,3 +123,24 @@ npm run gaz
 - Схема перевірки Yup: мінімальна довжина для імені, прізвища, адреси та міста; формат email; регулярні вирази для телефону (`/^\+?[0-9\s()-]{7,20}$/`, не текстове поле) і поштового індексу.
 - Для кожного поля показується окрема причина помилки; повідомлення про помилку — окремий компонент `src/components/FormError.jsx`.
 - Після успішного надсилання користувач переходить на `src/pages/SuccessPage.jsx` (`/#/success`), а кошик очищується дією `clearCart`.
+
+## Лабораторна робота 12 (бонус) — React.js: сторінки реєстрації та входу
+
+- Сторінки `src/pages/LoginPage.jsx` (`/#/login`) і `src/pages/RegisterPage.jsx` (`/#/register`) на спільному компоненті `src/components/AuthForm.jsx`.
+- Без входу доступні лише ці дві сторінки. Решта маршрутів обгорнута в `src/components/ProtectedRoute.jsx`: він перевіряє значення в LocalStorage і, якщо воно порожнє чи недійсне, перенаправляє на `/login`. Під час завантаження сторінки значення додатково звіряється з сесією на сервері.
+- Після входу або реєстрації email користувача зберігається в LocalStorage (`ecocabins_auth`). Якщо користувач уже увійшов, сторінки входу й реєстрації перенаправляють на головну.
+- Кнопка «Log out» очищає LocalStorage і повертає на `/login`.
+- Стан автентифікації — `src/context/AuthContext.jsx` (`useContext`), запити — `src/api/auth.js`.
+- Бекенд (`backend/controllers/authController.js`): кінцеві точки `/api/auth/login`, `/register`, `/logout`, `/session`; паролі хешуються bcrypt і зберігаються в `backend/data/users.json` (файл не потрапляє в git); сесія — підписаний HttpOnly-cookie. Створювати, редагувати й видаляти будиночки (`/#/admin`) може лише адміністратор.
+
+Запуск фінальної версії:
+
+```
+npm install
+npm install --prefix backend
+npm install --prefix frontend
+copy backend\.env.example backend\.env
+npm run gaz
+```
+
+У `backend/.env` задайте `TOKEN_SECRET` (щонайменше 32 випадкові символи) і за потреби `ADMIN_USERNAME` / `ADMIN_PASSWORD` (типово `admin` / `12345678`). Відкрийте `http://localhost:5500/#/login`.
