@@ -1,0 +1,143 @@
+.catalog {
+    padding: 100px 0;
+    background-color: #f4f5f1;
+
+    &__inner {
+        @extend %inner-wrap;
+    }
+
+    &__heading,
+    &__toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    &__heading {
+        margin-bottom: 32px;
+    }
+
+    &__eyebrow {
+        margin-bottom: 10px;
+        color: #57735e;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    &__total {
+        color: $color-text-dark;
+        font-size: 14px;
+
+        strong {
+            display: block;
+            margin-top: 6px;
+            font-family: $font-heading;
+            font-size: 22px;
+        }
+    }
+
+    &__toolbar {
+        justify-content: flex-start;
+        margin-bottom: 30px;
+    }
+
+    &__field {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    &__label {
+        color: $color-text-dark;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    &__input {
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 12px;
+        border: 1px solid #cbd1ca;
+        border-radius: 2px;
+        background: $color-white;
+        color: $color-text-dark;
+        font: inherit;
+        font-size: 14px;
+
+        &:focus-visible {
+            outline: 2px solid #57735e;
+            outline-offset: 2px;
+        }
+    }
+
+    &__layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        gap: 48px;
+    }
+
+    &__list {
+        min-width: 0;
+    }
+
+    &__item {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 24px 0;
+        border-top: 1px solid #d8ddd6;
+        animation: catalog-appear 0.45s ease both;
+
+        &:hover .catalog__item-title {
+            color: #57735e;
+        }
+    }
+
+    &__item-content {
+        min-width: 0;
+    }
+
+    &__item-title {
+        margin-bottom: 10px;
+        color: $color-text-dark;
+        font-family: $font-heading;
+        font-size: 18px;
+        font-weight: 700;
+        transition: color 0.2s ease;
+    }
+
+    &__item-description {
+        color: $color-light-grey;
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    &__item-price {
+        margin-top: 12px;
+        color: $color-text-dark;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    &__status {
+        padding: 24px 0;
+        color: $color-light-grey;
+        font-size: 14px;
+    }
+}
+
+@keyframes catalog-appear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

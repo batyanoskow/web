@@ -182,6 +182,28 @@
         }
     }
 
+    .catalog {
+        padding: 64px 0;
+
+        &__heading {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        &__toolbar,
+        &__layout {
+            grid-template-columns: 1fr;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 16px;
+        }
+
+        &__layout {
+            display: grid;
+        }
+    }
+
     .footer {
         &__inner {
             grid-template-columns: 1fr 1fr;
@@ -225,6 +247,14 @@
 
         &__video-text {
             font-size: 13px;
+        }
+    }
+
+    .catalog {
+        &__item {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 12px;
         }
     }
 }
