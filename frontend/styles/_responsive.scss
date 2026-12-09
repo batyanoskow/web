@@ -133,6 +133,11 @@
             text-align: center;
             transform: none;
         }
+
+        &__cart-link {
+            justify-self: center;
+            margin: 8px 0;
+        }
     }
 
     .hero {

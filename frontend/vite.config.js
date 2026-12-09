@@ -10,6 +10,7 @@ function rewriteToReactEntry(request, response, next) {
     const routeAliases = {
         '/admin': '/admin',
         '/catalog': '/catalog',
+        '/cart': '/cart',
         '/admin.html': '/admin'
     };
     const itemRoute = path.match(/^\/items\/([^/]+)$/);

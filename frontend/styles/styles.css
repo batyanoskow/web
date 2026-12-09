@@ -716,6 +716,10 @@ body {
     text-align: center;
     transform: none;
   }
+  .header__cart-link {
+    justify-self: center;
+    margin: 8px 0;
+  }
   .hero {
     min-height: 680px;
     min-height: 100svh;

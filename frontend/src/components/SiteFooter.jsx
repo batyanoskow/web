@@ -11,6 +11,7 @@ export default function SiteFooter() {
                 </Link>
                 <nav className="footer__links" aria-label="Footer navigation">
                     <Link className="footer__link" to="/catalog">Cabin collection</Link>
+                    <Link className="footer__link" to="/cart">Your cart</Link>
                 </nav>
             </div>
         </footer>

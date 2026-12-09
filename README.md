@@ -108,3 +108,11 @@ npm run gaz
 ```
 
 `npm run gaz` запускає Express API на `http://localhost:3000` і Vite на `http://localhost:5500` (запити `/api` проксуються на бекенд).
+
+## Лабораторна робота 10 — React.js: Redux, сторінка кошика
+
+- Redux розкладено по окремих файлах: дії `src/store/cartActions.js`, редуктор `src/store/cartReducer.js`, сховище `src/store/store.js`; `Provider` підключено в `src/main.jsx`.
+- «Add to cart» на сторінці товару та в картках каталогу диспатчить дію `addToCart` у сховище.
+- Сторінка `src/pages/CartPage.jsx` (`/#/cart`) бере всі товари зі сховища; зміна кількості та видалення реалізовані діями й редуктором.
+- Дані зі сховища читаються хуком `useSelector`, дії відправляються через `useDispatch` (без `connect()`).
+- У хедері іконка кошика з лічильником товарів.

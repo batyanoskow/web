@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import { fetchItems } from '../api/items.js';
 import { formatPrice } from '../components/ItemCard.jsx';
 import Loader from '../components/Loader.jsx';
+import { addToCart } from '../store/cartActions.js';
 
 export default function ItemPage() {
     const { id } = useParams();
+    const dispatch = useDispatch();
     const [item, setItem] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -37,6 +40,7 @@ export default function ItemPage() {
                 <h1 className="section__title">{item.title}</h1>
                 <p className="item-detail__description">{item.description}</p>
                 <p className="item-detail__price">{formatPrice(item.price)}</p>
+                <button className="btn btn--primary catalog__submit" type="button" onClick={() => dispatch(addToCart(item))}>Add to cart</button>
             </div>
         </section>
     );
