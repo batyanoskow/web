@@ -25,7 +25,27 @@ function sendValidationErrors(response, body) {
 }
 
 function getItems(request, response) {
-    response.json(itemStore.getAll());
+    const { q = '', minPrice, maxPrice, sortBy = 'title', order = 'asc', limit } = request.query;
+    const query = String(q).trim().toLocaleLowerCase();
+    const minimum = Number(minPrice);
+    const maximum = Number(maxPrice);
+    const direction = order === 'desc' ? -1 : 1;
+    let items = itemStore.getAll().filter((item) => {
+        const matchesText = !query || `${item.title} ${item.description}`.toLocaleLowerCase().includes(query);
+        const price = Number(item.price);
+        const matchesMinimum = minPrice === undefined || !Number.isFinite(minimum) || price >= minimum;
+        const matchesMaximum = maxPrice === undefined || !Number.isFinite(maximum) || price <= maximum;
+        return matchesText && matchesMinimum && matchesMaximum;
+    });
+
+    items = [...items].sort((first, second) => {
+        if (sortBy === 'price') return (Number(first.price) - Number(second.price)) * direction;
+        return String(first.title).localeCompare(String(second.title), undefined, { sensitivity: 'base' }) * direction;
+    });
+
+    const requestedLimit = Number(limit);
+    if (Number.isInteger(requestedLimit) && requestedLimit > 0) items = items.slice(0, requestedLimit);
+    response.json(items);
 }
 
 function createItem(request, response) {

@@ -1,0 +1,11 @@
+{
+  "name": "ecocabins-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "gaz": "concurrently -k -n backend,frontend \"npm --prefix backend start\" \"npm --prefix frontend run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

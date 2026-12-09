@@ -31,6 +31,9 @@ export default function SiteHeader() {
                     <div className="header__center-links">
                         <NavLink className="header__nav-link" to="/catalog" onClick={closeMenu}>Models</NavLink>
                     </div>
+                    <div className="header__actions">
+                        <NavLink className="header__nav-link" to="/admin" onClick={closeMenu}>Admin</NavLink>
+                    </div>
                 </nav>
                 <button
                     className="header__menu-toggle"

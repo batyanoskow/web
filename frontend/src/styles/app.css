@@ -82,6 +82,28 @@
     grid-template-columns: minmax(0, 1fr);
 }
 
+.loader {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 28px 0;
+    color: #646d70;
+    font-size: 14px;
+}
+
+.loader__spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #d8ddd6;
+    border-top-color: #405d48;
+    border-radius: 50%;
+    animation: loader-spin 0.75s linear infinite;
+}
+
+@keyframes loader-spin {
+    to { transform: rotate(360deg); }
+}
+
 .item-page {
     min-height: 60vh;
 }

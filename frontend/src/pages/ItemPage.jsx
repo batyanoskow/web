@@ -1,12 +1,33 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useItems } from '../context/ItemsContext.jsx';
+import { fetchItems } from '../api/items.js';
 import { formatPrice } from '../components/ItemCard.jsx';
+import Loader from '../components/Loader.jsx';
 
 export default function ItemPage() {
     const { id } = useParams();
-    const item = useItems().find((entry) => String(entry.id) === id);
+    const [item, setItem] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
 
-    if (!item) return <section className="catalog item-page"><div className="catalog__inner"><p className="catalog__status" role="alert">This cabin could not be found.</p><Link className="catalog__action" to="/catalog">Back to collection</Link></div></section>;
+    useEffect(() => {
+        let active = true;
+        setLoading(true);
+        fetchItems()
+            .then((items) => {
+                const match = items.find((entry) => String(entry.id) === id);
+                if (active) {
+                    setItem(match || null);
+                    if (!match) setError('This cabin could not be found.');
+                }
+            })
+            .catch(() => { if (active) setError('Cabin details could not be loaded.'); })
+            .finally(() => { if (active) setLoading(false); });
+        return () => { active = false; };
+    }, [id]);
+
+    if (loading) return <section className="catalog item-page"><div className="catalog__inner"><Loader /></div></section>;
+    if (error || !item) return <section className="catalog item-page"><div className="catalog__inner"><p className="catalog__status" role="alert">{error || 'This cabin could not be found.'}</p><Link className="catalog__action" to="/catalog">Back to collection</Link></div></section>;
 
     return (
         <section className="catalog item-page">

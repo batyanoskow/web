@@ -8,7 +8,9 @@ function rewriteToReactEntry(request, response, next) {
     const requestUrl = new URL(request.url, 'http://localhost');
     const path = requestUrl.pathname;
     const routeAliases = {
-        '/catalog': '/catalog'
+        '/admin': '/admin',
+        '/catalog': '/catalog',
+        '/admin.html': '/admin'
     };
     const itemRoute = path.match(/^\/items\/([^/]+)$/);
     const reactRoute = routeAliases[path] || (itemRoute ? `/items/${encodeURIComponent(decodeURIComponent(itemRoute[1]))}` : null);
@@ -39,7 +41,13 @@ export default defineConfig({
     server: {
         port: 5500,
         strictPort: true,
-        open: '/'
+        open: '/',
+        proxy: {
+            '/api': {
+                target: 'http://localhost:3000',
+                changeOrigin: true
+            }
+        }
     },
     build: {
         outDir: 'dist',

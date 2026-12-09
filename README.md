@@ -87,3 +87,24 @@ npm run dev
 - Головна: кнопка «View more cabins» показує більше будиночків (`useState`).
 - Каталог: фільтри за мінімальною та максимальною ціною, пошук за назвою й описом, сортування; стан фільтрів у `useState`.
 - «View more» у кожній картці веде на сторінку відповідного будиночка.
+
+## Лабораторна робота 9 — React.js: підключення до REST API
+
+- Усі HTTP-запити йдуть через axios і зібрані в папці `src/api/`: `client.js` (екземпляр axios) і `items.js` (`fetchItems`, `createItem`, `updateItem`, `deleteItem`).
+- Каталог, головна та сторінка товару отримують будиночки з бекенду методом GET.
+- Пошук і фільтри передаються як GET-параметри (`q`, `minPrice`, `maxPrice`, `sortBy`, `order`); фільтрування виконує `backend/controllers/itemController.js`.
+- Поки відповіді немає, показується спінер `src/components/Loader.jsx`.
+- Сторінка `src/pages/AdminPage.jsx` (`/#/admin`): створення, редагування та видалення через REST API. Доступ до неї обмежується в лабораторній 12.
+- Локальні дані та контекст із лабораторної 8 вилучено, джерелом даних тепер є API.
+
+Запуск обох серверів однією командою з кореня репозиторію:
+
+```
+npm install
+npm install --prefix backend
+npm install --prefix frontend
+copy backend\.env.example backend\.env
+npm run gaz
+```
+
+`npm run gaz` запускає Express API на `http://localhost:3000` і Vite на `http://localhost:5500` (запити `/api` проксуються на бекенд).

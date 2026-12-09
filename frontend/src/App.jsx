@@ -1,6 +1,7 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import SiteLayout from './components/SiteLayout.jsx';
 import CatalogPage from './pages/CatalogPage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ItemPage from './pages/ItemPage.jsx';
 
@@ -18,6 +19,7 @@ export default function App() {
             <Route element={<SitePages />}>
                 <Route index element={<HomePage />} />
                 <Route path="catalog" element={<CatalogPage />} />
+                <Route path="admin" element={<AdminPage />} />
                 <Route path="items/:id" element={<ItemPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

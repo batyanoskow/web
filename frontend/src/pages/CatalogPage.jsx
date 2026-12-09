@@ -1,31 +1,27 @@
-import { useState } from 'react';
-import { useItems } from '../context/ItemsContext.jsx';
+import { useEffect, useState } from 'react';
+import { fetchItems } from '../api/items.js';
 import ItemCard, { formatPrice } from '../components/ItemCard.jsx';
+import Loader from '../components/Loader.jsx';
 import SelectField from '../components/SelectField.jsx';
 
-function filterItems(items, filters) {
-    const query = filters.q.trim().toLocaleLowerCase();
-    const minimum = filters.minPrice === '' ? null : Number(filters.minPrice);
-    const maximum = filters.maxPrice === '' ? null : Number(filters.maxPrice);
-    const direction = filters.order === 'desc' ? -1 : 1;
-
-    return items
-        .filter((item) => {
-            const matchesText = !query || `${item.title} ${item.description}`.toLocaleLowerCase().includes(query);
-            const matchesMinimum = minimum === null || item.price >= minimum;
-            const matchesMaximum = maximum === null || item.price <= maximum;
-            return matchesText && matchesMinimum && matchesMaximum;
-        })
-        .sort((first, second) => {
-            if (filters.sortBy === 'price') return (first.price - second.price) * direction;
-            return first.title.localeCompare(second.title, undefined, { sensitivity: 'base' }) * direction;
-        });
-}
-
 export default function CatalogPage() {
-    const allItems = useItems();
     const [filters, setFilters] = useState({ q: '', minPrice: '', maxPrice: '', sortBy: 'title', order: 'asc' });
-    const items = filterItems(allItems, filters);
+    const [items, setItems] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        const controller = new AbortController();
+        setLoading(true);
+        setError('');
+        fetchItems(filters, { signal: controller.signal })
+            .then(setItems)
+            .catch((requestError) => {
+                if (requestError.code !== 'ERR_CANCELED') setError('Cabins could not be loaded. Please try again later.');
+            })
+            .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+        return () => controller.abort();
+    }, [filters]);
 
     function updateFilter(event) {
         const { name, value } = event.target;
@@ -67,8 +63,8 @@ export default function CatalogPage() {
                         <option value="price-desc">Price, high to low</option>
                     </SelectField>
                 </div>
-                <div className="catalog__list" aria-live="polite">
-                    {items.length ? items.map((item) => <ItemCard item={item} key={item.id} />) : <p className="catalog__status">No cabins match those filters.</p>}
+                <div className="catalog__list" aria-live="polite" aria-busy={loading}>
+                    {loading ? <Loader /> : error ? <p className="catalog__status" role="alert">{error}</p> : items.length ? items.map((item) => <ItemCard item={item} key={item.id} />) : <p className="catalog__status">No cabins match those filters.</p>}
                 </div>
             </div>
         </section>
