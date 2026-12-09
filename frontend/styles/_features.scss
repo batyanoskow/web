@@ -1,0 +1,44 @@
+.features {
+    padding: 120px 0;
+
+    &__inner {
+        @extend %inner-wrap;
+        display: flex;
+        align-items: flex-start;
+        gap: 80px;
+    }
+
+    &__image-wrapper {
+        flex: 0 0 35%; 
+        
+        img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+    }
+
+    &__grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        column-gap: 40px;
+        row-gap: 50px;
+    }
+}
+
+.feature-item {
+    &__title {
+        font-family: $font-heading;
+        font-weight: 400;
+        font-size: calc(16px + (18 - 16) * ((100vw - 320px) / 1600));
+        margin-bottom: 12px;
+        color: $color-text-dark;
+    }
+
+    &__desc {
+        font-size: calc(10px + (12 - 10) * ((100vw - 320px) / 1600));
+        line-height: 22px;
+        color: $color-light-grey;
+    }
+}

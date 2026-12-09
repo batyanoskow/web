@@ -1,0 +1,50 @@
+.footer {
+    background-color: $color-dark-green;
+    padding: 40px 0;
+    color: $color-white;
+
+    &__inner {
+        @extend %inner-wrap;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        font-size: calc(10px + (12 - 10) * ((100vw - 320px) / 1600));
+    }
+
+    &__email {
+        color: rgba($color-white, 0.7);
+        text-decoration: none;
+        font-size: calc(10px + (12 - 10) * ((100vw - 320px) / 1600));
+        
+        &:hover {
+            color: $color-white;
+            user-select: none;
+        }
+    }
+
+    &__logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: $font-main;
+        font-weight: 700;
+        font-size: calc(14px + (16 - 14) * ((100vw - 320px) / 1600));
+    }
+
+    &__links {
+        display: flex;
+        justify-content: flex-end;
+        gap: 30px;
+    }
+
+    &__link {
+        color: rgba($color-white, 0.7);
+        text-decoration: none;
+        font-size: calc(10px + (12 - 10) * ((100vw - 320px) / 1600));
+        
+        &:hover {
+            color: $color-white;
+            user-select: none;
+        }
+    }
+}

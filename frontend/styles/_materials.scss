@@ -1,0 +1,32 @@
+.materials {
+    padding: 120px 0;
+
+    &__inner {
+        @extend %inner-wrap;
+        display: flex;
+        align-items: center;
+        gap: 80px;
+    }
+
+    &__content {
+        flex: 1;
+        max-width: 500px;
+    }
+
+    &__text {
+        font-size: calc(12px + (14 - 12) * ((100vw - 320px) / 1600));
+        line-height: 24px;
+        color: $color-light-grey;
+        margin-bottom: 40px;
+    }
+
+    &__image-wrapper {
+        flex: 1;
+        
+        img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+    }
+}

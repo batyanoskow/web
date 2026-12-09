@@ -14,7 +14,13 @@
                     <img src="./src/img/Logo.png" alt="EcoCabins Logo" class="header__logo-img">
                 </div>
 
-                <nav class="header__nav">
+                <button class="header__menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-navigation">
+                    <span class="header__menu-line"></span>
+                    <span class="header__menu-line"></span>
+                    <span class="header__menu-line"></span>
+                </button>
+
+                <nav class="header__nav" id="site-navigation">
                     <a href="#" class="header__nav-link">Models</a>
                 </nav>
 
@@ -119,5 +125,6 @@
             </div>
         </footer>
     </div>
+    <script src="./app.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,21 @@
+.innovative {
+    padding: 100px 0;
+    background-color: $color-dark-green;
+    color: $color-white;
+
+    &__inner {
+        @extend %inner-wrap;
+    }
+
+    &__columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+    }
+
+    &__col {
+        font-size: calc(12px + (14 - 12) * ((100vw - 320px) / 1600));
+        line-height: 24px;
+        color: rgba($color-white, 0.8);
+    }
+}
