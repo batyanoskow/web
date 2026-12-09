@@ -123,6 +123,16 @@
                 border-bottom: 0;
             }
         }
+
+        &__center-links,
+        &__actions {
+            position: static;
+            display: grid;
+            justify-content: center;
+            gap: 0;
+            text-align: center;
+            transform: none;
+        }
     }
 
     .hero {

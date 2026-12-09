@@ -55,3 +55,20 @@ npm start
 ```
 
 Відкрити `http://localhost:3000` (або `frontend/index.html` через Live Server на порту 5500).
+
+## Лабораторна робота 6 — React.js: Home page
+
+- SPA на React + Vite: точка входу `frontend/react.html` → `frontend/src/main.jsx`. Файл `frontend/index.html` не змінювався, Vite спрямовує на React кореневий URL.
+- Головна сторінка `src/pages/HomePage.jsx` зібрана з функціональних компонентів (один файл на компонент): `SiteHeader`, `SiteFooter`, `SiteLayout`, `HeroSection`, `MaterialsSection`, `InnovationSection`, `FeaturesSection`, `FeaturedItems`, `ItemCard`.
+- Стилі: спільний SCSS лендінгу (`frontend/styles`) і стилі React-сторінок `src/styles/app.css`.
+- Старі статичні сторінки та DOM-скрипт (`app.js`, `login.html`, `admin.html`) вилучено; бекенд віддає зібраний React-застосунок із `frontend/dist`.
+
+Запуск:
+
+```
+cd frontend
+npm install
+npm run dev
+```
+
+Відкрити `http://localhost:5500`.

@@ -31,10 +31,30 @@
     }
 
     &__nav {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+    }
+
+    &__center-links {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 36px;
+        pointer-events: auto;
+    }
+
+    &__actions {
+        position: absolute;
+        right: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        pointer-events: auto;
     }
 
     &__nav-link {
