@@ -50,3 +50,28 @@
         }
     }
 }
+
+.catalog-page {
+    .header {
+        margin-bottom: 0;
+        background-color: $color-dark-green;
+    }
+
+    .header.header--scrolled {
+        background-color: #747b78;
+    }
+
+    .header__nav {
+        color: $color-white;
+    }
+
+    .header__nav button {
+        appearance: none;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: inherit;
+        font-family: inherit;
+        cursor: pointer;
+    }
+}

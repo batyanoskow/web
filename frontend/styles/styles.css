@@ -114,6 +114,28 @@ body {
           user-select: none;
 }
 
+.catalog-page .header {
+  margin-bottom: 0;
+  background-color: #232c2a;
+}
+.catalog-page .header.header--scrolled {
+  background-color: #747b78;
+}
+.catalog-page .header__nav {
+  color: #ffffff;
+}
+.catalog-page .header__nav button {
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
 .hero {
   min-height: 100vh;
   background-color: #232c2a;
@@ -434,6 +456,12 @@ body {
 }
 .catalog__action:hover, .catalog__cancel:hover {
   color: #1a1a1a;
+}
+.catalog__action--delete, .catalog__cancel--delete {
+  color: #9c4438;
+}
+.catalog__action--delete:hover, .catalog__cancel--delete:hover {
+  color: #6f241d;
 }
 .catalog__forms {
   display: grid;

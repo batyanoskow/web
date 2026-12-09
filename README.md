@@ -32,3 +32,26 @@
 - Валідація HTML-атрибутами під формат даних: `required`, `minlength`/`maxlength` для назви й опису, `type="number"`, `min`, `max`, `step` для ціни.
 - Якщо дані неправильні, JavaScript показує стилізоване модальне вікно з переліком помилок за кожним полем (бонус). Стилі вікна в `_modal.scss`.
 - Оновлення та видалення через сервер у цій роботі не потрібні: зміни зберігаються в масиві на сторінці.
+
+## Лабораторна робота 5 — CRUD JS застосунок: Backend
+
+- REST API на Node.js + Express у папці `backend/`:
+  - `GET /api/items` — список будиночків;
+  - `POST /api/items` — створення;
+  - `PUT /api/items/:id` — оновлення;
+  - `DELETE /api/items/:id` — видалення.
+  Дані перевіряються в `controllers/itemController.js`, зберігаються в `data/items.js`.
+- `frontend/app.js` працює з API через `fetch()`; усі запити зібрано в об'єкті `api`.
+- Сторінка `login.html` (`http://localhost:3000/login`): вхід адміністратора (`POST /api/auth/login`, облікові дані з `backend/.env`).
+- Сторінка `admin.html` (`http://localhost:3000/admin`): створення, редагування та видалення будиночків. Головна сторінка показує каталог лише для перегляду.
+
+Запуск:
+
+```
+cd backend
+npm install
+copy .env.example .env
+npm start
+```
+
+Відкрити `http://localhost:3000` (або `frontend/index.html` через Live Server на порту 5500).

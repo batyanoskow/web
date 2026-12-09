@@ -1,12 +1,12 @@
+const API_URL = 'http://localhost:3000/api';
+const ADMIN_STORAGE_KEY = 'ecocabins_admin';
+
+const page = document.body.dataset.page || 'home';
+const isAdminPage = page === 'admin';
+
 const header = document.querySelector('.header');
 const menuToggle = document.querySelector('.header__menu-toggle');
 const navigation = document.querySelector('.header__nav');
-
-const catalogList = document.querySelector('#catalog-list');
-const catalogTotal = document.querySelector('#catalog-total');
-const searchInput = document.querySelector('#catalog-search');
-const sortSelect = document.querySelector('#catalog-sort');
-const formsContainer = document.querySelector('.catalog__forms');
 
 const modal = document.querySelector('#app-modal');
 const modalDialog = modal.querySelector('.app-modal__dialog');
@@ -15,34 +15,6 @@ const modalMessage = modal.querySelector('#app-modal-message');
 
 const priceFormatter = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' });
 
-const cabins = [
-    {
-        id: 'ecocabin-one',
-        title: 'EcoCabin One',
-        description: 'A compact, low-impact cabin made with sustainably sourced wood.',
-        price: 45900
-    },
-    {
-        id: 'ecocabin-family',
-        title: 'EcoCabin Family',
-        description: 'A bright family retreat with efficient insulation and natural materials.',
-        price: 68900
-    },
-    {
-        id: 'ecocabin-studio',
-        title: 'EcoCabin Studio',
-        description: 'A quiet workspace with triple glazing and an infrared floor.',
-        price: 38500
-    },
-    {
-        id: 'ecocabin-retreat',
-        title: 'EcoCabin Retreat',
-        description: 'A rounded timber cabin on a steel base, powered by its own solar panels.',
-        price: 59900
-    }
-];
-
-let nextCabinNumber = cabins.length + 1;
 let lastFocusedElement = null;
 
 /* Header and mobile navigation */
@@ -107,57 +79,155 @@ function escapeHtml(value) {
         .replaceAll("'", '&#39;');
 }
 
-/* Catalog: search, sort and total */
+function showError(error) {
+    openModal('Something went wrong', `<p>${escapeHtml(error.message)}</p>`);
+}
 
-function getVisibleCabins() {
-    const query = searchInput.value.trim().toLowerCase();
-    const [field, direction] = sortSelect.value.split('-');
-    const multiplier = direction === 'desc' ? -1 : 1;
+/* REST API */
 
-    return cabins
-        .filter((cabin) => cabin.title.toLowerCase().includes(query))
-        .sort((first, second) => {
-            const result = field === 'price'
-                ? first.price - second.price
-                : first.title.localeCompare(second.title, undefined, { sensitivity: 'base' });
-            return result * multiplier;
+async function request(path, options = {}) {
+    let response;
+    try {
+        response = await fetch(`${API_URL}${path}`, {
+            ...options,
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...options.headers }
         });
-}
-
-function createCabinMarkup(cabin) {
-    return `
-        <article class="catalog__item">
-            <div class="catalog__item-content">
-                <h3 class="catalog__item-title">${escapeHtml(cabin.title)}</h3>
-                <p class="catalog__item-description">${escapeHtml(cabin.description)}</p>
-                <p class="catalog__item-price">${priceFormatter.format(cabin.price)}</p>
-            </div>
-            <div class="catalog__item-actions">
-                <button class="catalog__action" type="button" data-edit-id="${escapeHtml(cabin.id)}">Edit</button>
-            </div>
-        </article>
-    `;
-}
-
-function renderCatalog() {
-    const visibleCabins = getVisibleCabins();
-    const total = visibleCabins.reduce((sum, cabin) => sum + cabin.price, 0);
-
-    catalogList.innerHTML = '';
-    if (visibleCabins.length === 0) {
-        catalogList.insertAdjacentHTML('beforeend', '<p class="catalog__status">No cabins match your search.</p>');
-    } else {
-        catalogList.insertAdjacentHTML('beforeend', visibleCabins.map(createCabinMarkup).join(''));
+    } catch {
+        throw new Error('The cabin service is not available. Start the backend with "npm start" in the backend folder.');
     }
 
-    catalogList.setAttribute('aria-busy', 'false');
-    catalogTotal.textContent = priceFormatter.format(total);
+    if (response.status === 204) return null;
+    const data = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(data?.message || 'The cabin service could not complete that request.');
+    return data;
 }
 
-searchInput.addEventListener('input', renderCatalog);
-sortSelect.addEventListener('change', renderCatalog);
+const api = {
+    getCabins: () => request('/items'),
+    createCabin: (values) => request('/items', { method: 'POST', body: JSON.stringify(values) }),
+    updateCabin: (id, values) => request(`/items/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(values) }),
+    deleteCabin: (id) => request(`/items/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    login: (username, password) => request('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) })
+};
 
-/* Create and edit forms */
+/* Admin login page */
+
+function initLoginPage() {
+    const loginForm = document.querySelector('#login-form');
+
+    if (sessionStorage.getItem(ADMIN_STORAGE_KEY)) {
+        window.location.replace('/admin');
+        return;
+    }
+
+    loginForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const username = loginForm.elements.username.value.trim();
+        const password = loginForm.elements.password.value;
+        const errors = [];
+        if (!username) errors.push('Username is required.');
+        if (!password) errors.push('Password is required.');
+        if (errors.length > 0) {
+            openModal('Please check your details', `<ul>${errors.map((error) => `<li>${error}</li>`).join('')}</ul>`);
+            return;
+        }
+
+        try {
+            const admin = await api.login(username, password);
+            sessionStorage.setItem(ADMIN_STORAGE_KEY, admin.username);
+            window.location.assign('/admin');
+        } catch (error) {
+            showError(error);
+        }
+    });
+}
+
+/* Catalog: search, sort, total and CRUD */
+
+function initCatalog() {
+    const catalogList = document.querySelector('#catalog-list');
+    const catalogTotal = document.querySelector('#catalog-total');
+    const searchInput = document.querySelector('#catalog-search');
+    const sortSelect = document.querySelector('#catalog-sort');
+    const formsContainer = document.querySelector('.catalog__forms');
+
+    let cabins = [];
+
+    function getVisibleCabins() {
+        const query = searchInput.value.trim().toLowerCase();
+        const [field, direction] = sortSelect.value.split('-');
+        const multiplier = direction === 'desc' ? -1 : 1;
+
+        return cabins
+            .filter((cabin) => cabin.title.toLowerCase().includes(query))
+            .sort((first, second) => {
+                const result = field === 'price'
+                    ? first.price - second.price
+                    : first.title.localeCompare(second.title, undefined, { sensitivity: 'base' });
+                return result * multiplier;
+            });
+    }
+
+    function createCabinMarkup(cabin) {
+        const actions = isAdminPage ? `
+            <div class="catalog__item-actions">
+                <button class="catalog__action" type="button" data-edit-id="${escapeHtml(cabin.id)}">Edit</button>
+                <button class="catalog__action catalog__action--delete" type="button" data-delete-id="${escapeHtml(cabin.id)}">Delete</button>
+            </div>` : '';
+
+        return `
+            <article class="catalog__item">
+                <div class="catalog__item-content">
+                    <h3 class="catalog__item-title">${escapeHtml(cabin.title)}</h3>
+                    <p class="catalog__item-description">${escapeHtml(cabin.description)}</p>
+                    <p class="catalog__item-price">${priceFormatter.format(cabin.price)}</p>
+                </div>${actions}
+            </article>
+        `;
+    }
+
+    function renderStatus(message) {
+        catalogList.innerHTML = '';
+        catalogList.insertAdjacentHTML('beforeend', `<p class="catalog__status">${escapeHtml(message)}</p>`);
+    }
+
+    function renderCatalog() {
+        const visibleCabins = getVisibleCabins();
+        const total = visibleCabins.reduce((sum, cabin) => sum + cabin.price, 0);
+
+        if (visibleCabins.length === 0) {
+            renderStatus(cabins.length === 0 ? 'There are no cabins in the collection yet.' : 'No cabins match your search.');
+        } else {
+            catalogList.innerHTML = '';
+            catalogList.insertAdjacentHTML('beforeend', visibleCabins.map(createCabinMarkup).join(''));
+        }
+
+        catalogTotal.textContent = priceFormatter.format(total);
+    }
+
+    async function loadCabins() {
+        catalogList.setAttribute('aria-busy', 'true');
+        try {
+            cabins = (await api.getCabins()).map((cabin) => ({ ...cabin, price: Number(cabin.price) }));
+            renderCatalog();
+        } catch (error) {
+            cabins = [];
+            renderStatus(error.message);
+            catalogTotal.textContent = priceFormatter.format(0);
+        } finally {
+            catalogList.setAttribute('aria-busy', 'false');
+        }
+    }
+
+    searchInput.addEventListener('input', renderCatalog);
+    sortSelect.addEventListener('change', renderCatalog);
+
+    if (isAdminPage) initAdminForms({ formsContainer, catalogList, getCabins: () => cabins, reload: loadCabins });
+
+    loadCabins();
+}
+
+/* Create, edit and delete (admin page only) */
 
 const fieldLabels = {
     title: 'Title',
@@ -188,12 +258,6 @@ function createFormMarkup(prefix, heading, submitLabel, withCancel) {
         </form>
     `;
 }
-
-formsContainer.insertAdjacentHTML('beforeend', createFormMarkup('create', 'Create a cabin', 'Create cabin', false));
-formsContainer.insertAdjacentHTML('beforeend', createFormMarkup('edit', 'Edit cabin', 'Save changes', true));
-
-const createForm = document.querySelector('#create-form');
-const editForm = document.querySelector('#edit-form');
 
 function describeFieldError(field) {
     const label = fieldLabels[field.name];
@@ -233,58 +297,93 @@ function validateForm(form) {
     };
 }
 
-function closeEditForm() {
-    editForm.reset();
-    editForm.hidden = true;
-    delete editForm.dataset.id;
-}
+function initAdminForms({ formsContainer, catalogList, getCabins, reload }) {
+    formsContainer.insertAdjacentHTML('beforeend', createFormMarkup('create', 'Create a cabin', 'Create cabin', false));
+    formsContainer.insertAdjacentHTML('beforeend', createFormMarkup('edit', 'Edit cabin', 'Save changes', true));
 
-createForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const values = validateForm(createForm);
-    if (!values) return;
+    const createForm = document.querySelector('#create-form');
+    const editForm = document.querySelector('#edit-form');
 
-    cabins.push({ id: `cabin-${nextCabinNumber}`, ...values });
-    nextCabinNumber += 1;
-    createForm.reset();
-    renderCatalog();
-    openModal('Cabin created', `<p>${escapeHtml(values.title)} was added to the collection.</p>`);
-});
-
-editForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const values = validateForm(editForm);
-    if (!values) return;
-
-    const cabin = cabins.find((entry) => entry.id === editForm.dataset.id);
-    if (!cabin) {
-        closeEditForm();
-        return;
+    function closeEditForm() {
+        editForm.reset();
+        editForm.hidden = true;
+        delete editForm.dataset.id;
     }
 
-    Object.assign(cabin, values);
-    closeEditForm();
-    renderCatalog();
-    openModal('Cabin updated', `<p>${escapeHtml(values.title)} was saved.</p>`);
-});
+    async function submitWith(form, action, successTitle) {
+        const values = validateForm(form);
+        if (!values) return;
 
-editForm.addEventListener('click', (event) => {
-    if (event.target.closest('[data-cancel-edit]')) closeEditForm();
-});
+        const submitButton = form.querySelector('[type="submit"]');
+        submitButton.disabled = true;
+        try {
+            await action(values);
+            await reload();
+            openModal(successTitle, `<p>${escapeHtml(values.title)} was saved.</p>`);
+            return true;
+        } catch (error) {
+            showError(error);
+            return false;
+        } finally {
+            submitButton.disabled = false;
+        }
+    }
 
-catalogList.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-edit-id]');
-    if (!button) return;
+    createForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (await submitWith(createForm, api.createCabin, 'Cabin created')) createForm.reset();
+    });
 
-    const cabin = cabins.find((entry) => entry.id === button.dataset.editId);
-    if (!cabin) return;
+    editForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const { id } = editForm.dataset;
+        if (await submitWith(editForm, (values) => api.updateCabin(id, values), 'Cabin updated')) closeEditForm();
+    });
 
-    editForm.dataset.id = cabin.id;
-    editForm.elements.title.value = cabin.title;
-    editForm.elements.description.value = cabin.description;
-    editForm.elements.price.value = cabin.price;
-    editForm.hidden = false;
-    editForm.elements.title.focus();
-});
+    editForm.addEventListener('click', (event) => {
+        if (event.target.closest('[data-cancel-edit]')) closeEditForm();
+    });
 
-renderCatalog();
+    catalogList.addEventListener('click', async (event) => {
+        const editButton = event.target.closest('[data-edit-id]');
+        const deleteButton = event.target.closest('[data-delete-id]');
+
+        if (editButton) {
+            const cabin = getCabins().find((entry) => entry.id === editButton.dataset.editId);
+            if (!cabin) return;
+            editForm.dataset.id = cabin.id;
+            editForm.elements.title.value = cabin.title;
+            editForm.elements.description.value = cabin.description;
+            editForm.elements.price.value = cabin.price;
+            editForm.hidden = false;
+            editForm.elements.title.focus();
+        }
+
+        if (deleteButton) {
+            const { deleteId } = deleteButton.dataset;
+            if (!window.confirm('Delete this cabin? This action cannot be undone.')) return;
+            try {
+                await api.deleteCabin(deleteId);
+                if (editForm.dataset.id === deleteId) closeEditForm();
+                await reload();
+            } catch (error) {
+                showError(error);
+            }
+        }
+    });
+
+    document.querySelector('[data-logout]').addEventListener('click', () => {
+        sessionStorage.removeItem(ADMIN_STORAGE_KEY);
+        window.location.assign('/login');
+    });
+}
+
+/* Start */
+
+if (page === 'login') {
+    initLoginPage();
+} else if (isAdminPage && !sessionStorage.getItem(ADMIN_STORAGE_KEY)) {
+    window.location.replace('/login');
+} else {
+    initCatalog();
+}
